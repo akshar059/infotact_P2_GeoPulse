@@ -83,4 +83,19 @@
   - **Interactive Quick Controls (`src/components/map/SpatialMapViewer.jsx`):**
     - Added a bottom-right quick-action bar with **3D View / 2D View** (`updateMap` pitch & view mode), **H3 Grid: On / Off** (`layerConfigChange` visibility and 3D state), and **Reset View** (re-centering on Bengaluru at the active view mode)
     - Passed `pitch` and `mapViewMode` into `createGeoPulseMapConfig` during dataset initialization
-  
+  * **Day 19 (Nov 28, 2026) - Camera Reset, H3 Filter Toggle, Hourly Timeline & HUD Polish**
+  - **Camera Reset & H3 Layer Toggle (`src/components/map/SpatialMapViewer.jsx`, `src/utils/mapConfig.js`):**
+    - Updated **Reset View** to dispatch `addDataToMap` (`keepExistingConfig: true`, `centerMap: true`) while preserving active 3D/2D camera mode and resetting `timeState` back to `all` (`hour: null`, `window: null`)
+    - Switched **H3 Grid: On / Off** from `layerConfigChange` to `setFilter` on `h3_grid_visibility_filter` (`ping_count` range `[0, 1000000000]` vs `[0, 0]`) and decoupled `executeLoad` via `is3DModeRef`
+    - Lowered `elevationScale` on `geopulse_h3_grid_res9` from `3.5` to `2` in `src/utils/mapConfig.js` for cleaner 3D column proportions
+  - **Hourly Timeline & Status HUD (`src/components/map/HourlyTimelineControl.jsx`, `src/components/map/SpatialMapViewer.jsx`):**
+    - Integrated `HourlyTimelineControl` inside `TIMELINE_WRAPPER_STYLE` at bottom-right and synced reset behavior with **Reset View**
+    - Refined `STATUS_BADGE_STYLE` (`left: '455px'`, pill layout, spacing, and `pointerEvents: 'none'`) so metadata stays readable without overlapping the open sidebar or `5 km` scale bar
+  - **Workspace & Checkpoint Verification:** Verified local `100k` GPS mobility CSV testing without browser lag after dataset cleanup, ignored local `100k` CSV paths in `.gitignore`, and pushed checkpoint `f0df857` to `origin/sagar` on `http://localhost:5173/`
+* **Day 20 (Nov 29, 2026) - Interactive Tooltips Configuration for 3D Hexagons**
+  - **Tooltip & Hover Configuration (`src/utils/mapConfig.js`):**
+    - Verified `enable3d: true`, `allowHover: true`, and `showHighlightColor: true` inside `visConfig` on the `geopulse_h3_grid_res9` (`hexagonId`) layer so 3D extruded cells highlight and respond to pointer hover
+    - Configured `interactionConfig.tooltip.enabled: true` with `fieldsToShow` mapped to `hex_id`, `ping_count`, `unique_visitors`, and `store_id` for the `bengaluru_h3_grid_res9` dataset
+  - **Live Interaction & Metric Verification (`src/components/map/SpatialMapViewer.jsx`):**
+    - Verified live hover tooltips and click-to-pin inspection (`Select Geometry`) across all `4,117` H3 Resolution 9 cells on `http://localhost:5173/`
+    - Confirmed accurate metric rendering for both unassigned cells (`store_id: NONE`, e.g., `89618924aabffff` with `14` pings / `14` unique visitors) and store-linked cells (e.g., `89618925ca7ffff` mapped to `STORE_009` with `350` pings / `310` unique visitors)
