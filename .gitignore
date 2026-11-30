@@ -1,1 +1,5 @@
 node_modules
+
+data/raw/gps_mobility_raw_100k.csv
+data/processed/gps_mobility_cleaned_100k.csv
+data/processed/gps_mobility_spatial_joined_100k.csv

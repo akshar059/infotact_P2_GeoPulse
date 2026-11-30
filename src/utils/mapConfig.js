@@ -251,9 +251,9 @@ export function createGeoPulseMapConfig(
               ],
               [h3DataId]: [
                 { name: 'hex_id', format: null },
+                { name: 'store_id', format: null },
                 { name: 'ping_count', format: null },
                 { name: 'unique_visitors', format: null },
-                { name: 'store_id', format: null },
               ],
             },
             timezone: null,
