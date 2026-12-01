@@ -105,3 +105,9 @@
     - Confirmed smooth rendering across 3D extruded H3 cells (`4,117` hexagons), heatmap/catchment overlays, and main-thread/GPU activity during continuous playback
   - **Layer Toggle & Camera Controls Verification (`src/components/map/SpatialMapViewer.jsx`):**
     - Tested **H3 Grid: On / Off** (`handleToggleH3Layer`), individual Kepler layer visibility toggles, **3D View / 2D View** (`handleToggle3D`), and **Reset View** (`handleResetCamera`) with no lag or broken map state
+* **Day 22 (Dec 1, 2026) - Week 3 Spatial Rendering Verification & Memory Leak Cleanup**
+  - **Code & Memory Hygiene Audit (`src/components/map/SpatialMapViewer.jsx`, `src/components/map/HourlyTimelineControl.jsx`, `src/utils/spatialDataLoader.js`, `src/utils/mapConfig.js`):**
+    - Verified interval cleanup (`window.clearInterval`), `window` `resize` listener cleanup, and `AbortController` fetch cancellation across loads and unmounts
+    - Replaced heavy `addDataToMap` camera resets in `handleResetCamera` with lightweight `updateMap` calls using `is3DModeRef` and added unmount state guards
+  - **Week 3 Spatial Rendering & Heap Check:**
+    - Verified multi-layer spatial rendering (H3 Res 9 grid, footfall heatmap, 500m store catchments, retail store points, and interactive tooltips) and confirmed stable DevTools heap memory (~283–284 MB after GC) across timeline, layer, and camera cycles

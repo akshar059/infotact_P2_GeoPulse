@@ -127,6 +127,7 @@ const SpatialMapViewer = () => {
   const dispatch = useDispatch();
   const controllerRef = useRef(null);
   const is3DModeRef = useRef(true);
+  const mountedRef = useRef(true);
   const defaultCenterRef = useRef({
     latitude: 12.9279,
     longitude: 77.6271,
@@ -152,6 +153,13 @@ const SpatialMapViewer = () => {
     sourceLabel: '',
     loadTimeMs: 0,
   });
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     is3DModeRef.current = is3DMode;
@@ -187,7 +195,7 @@ const SpatialMapViewer = () => {
         signal,
       });
 
-      if (signal.aborted) return;
+      if (signal.aborted || !mountedRef.current) return;
 
       if (!result || result.recordCount === 0) {
         setMetaInfo({
@@ -262,7 +270,7 @@ const SpatialMapViewer = () => {
       });
       setStatus('succeeded');
     } catch (err) {
-      if (err?.name === 'AbortError' || signal.aborted) return;
+      if (err?.name === 'AbortError' || signal.aborted || !mountedRef.current) return;
       setErrorMessage(
         err?.message || 'Unable to load Bengaluru spatial dataset.'
       );
@@ -304,38 +312,25 @@ const SpatialMapViewer = () => {
   }, [dispatch]);
 
   const handleResetCamera = useCallback(() => {
-  const targetPitch = is3DMode ? 38 : 0;
-  const targetMode = is3DMode ? 'MODE_3D' : 'MODE_2D';
+    const current3D = is3DModeRef.current;
 
-  setTimeState({
-    preset: 'all',
-    hour: null,
-    window: null,
-  });
+    setTimeState({
+      preset: 'all',
+      hour: null,
+      window: null,
+    });
 
-  dispatch(
-    addDataToMap({
-      datasets: [],
-      config: {
-        version: 'v1',
-        config: {
-          mapState: {
-            latitude: defaultCenterRef.current.latitude,
-            longitude: defaultCenterRef.current.longitude,
-            zoom: defaultCenterRef.current.zoom,
-            pitch: targetPitch,
-            bearing: 0,
-            mapViewMode: targetMode,
-          },
-        },
-      },
-      options: {
-        centerMap: true,
-        keepExistingConfig: true,
-      },
-    })
-  );
-}, [dispatch, is3DMode]);
+    dispatch(
+      updateMap({
+        latitude: defaultCenterRef.current.latitude,
+        longitude: defaultCenterRef.current.longitude,
+        zoom: defaultCenterRef.current.zoom,
+        pitch: current3D ? 38 : 0,
+        bearing: 0,
+        mapViewMode: current3D ? 'MODE_3D' : 'MODE_2D',
+      })
+    );
+  }, [dispatch]);
 
   const keplerProps = useMemo(
     () => ({
