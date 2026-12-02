@@ -4,6 +4,7 @@ import { parseSpatialDataset, computeDataCenter } from './spatialParser';
 export const CATCHMENT_DATASET_ID = 'bengaluru_catchment_500m';
 export const FOOTFALL_DATASET_ID = 'bengaluru_retail_stores';
 export const H3_GRID_DATASET_ID = 'bengaluru_h3_grid_res9';
+export const MOVEMENT_DATASET_ID = 'bengaluru_store_movement_arcs';
 
 export const BENGALURU_STORE_FALLBACK_DATA = [
   {
@@ -129,6 +130,53 @@ function sanitizeH3Rows(rows) {
     }));
 }
 
+export function buildStoreMovementFlows(storeRows = []) {
+  if (!Array.isArray(storeRows) || storeRows.length < 2) {
+    return [];
+  }
+
+  const flows = [];
+  for (let i = 0; i < storeRows.length; i++) {
+    for (let j = i + 1; j < storeRows.length; j++) {
+      const origin = storeRows[i];
+      const destination = storeRows[j];
+
+      const originLat = Number(origin.latitude);
+      const originLng = Number(origin.longitude);
+      const destLat = Number(destination.latitude);
+      const destLng = Number(destination.longitude);
+
+      if (![originLat, originLng, destLat, destLng].every(Number.isFinite)) {
+        continue;
+      }
+
+      const estimatedVisitors = Math.max(
+        25,
+        Math.round(
+          ((Number(origin.gross_area_sqft) || 10000) +
+            (Number(destination.gross_area_sqft) || 10000)) /
+            1200
+        )
+      );
+
+      flows.push({
+        flow_id: `${origin.id || i}->${destination.id || j}`,
+        source_store_id: origin.id || `STORE_${i + 1}`,
+        source_store_name: origin.store_name || `Store ${i + 1}`,
+        source_lat: originLat,
+        source_lng: originLng,
+        target_store_id: destination.id || `STORE_${j + 1}`,
+        target_store_name: destination.store_name || `Store ${j + 1}`,
+        target_lat: destLat,
+        target_lng: destLng,
+        visitor_flow: estimatedVisitors,
+      });
+    }
+  }
+
+  return flows;
+}
+
 export function buildCatchmentGeoJson(
   rawData = BENGALURU_STORE_FALLBACK_DATA,
   radiusMeters = 500
@@ -243,6 +291,28 @@ export function getProcessedH3GridDataset(h3Rows = []) {
   };
 }
 
+export function getProcessedMovementArcDataset(storeRows = []) {
+  const flowRows = buildStoreMovementFlows(storeRows);
+  if (flowRows.length === 0) return null;
+
+  return {
+    flowCount: flowRows.length,
+    payload: {
+      datasets: {
+        info: {
+          label: 'Store Movement Flows (Arcs)',
+          id: MOVEMENT_DATASET_ID,
+        },
+        data: processRowObject(flowRows),
+      },
+      options: {
+        centerMap: false,
+        readOnly: false,
+      },
+    },
+  };
+}
+
 export async function loadGeoPulseDatasets({ radiusMeters = 500, signal } = {}) {
   let sourceRows = BENGALURU_STORE_FALLBACK_DATA;
   let externalGeoJson = null;
@@ -295,14 +365,17 @@ export async function loadGeoPulseDatasets({ radiusMeters = 500, signal } = {}) 
     externalGeoJson
   );
   const h3Result = getProcessedH3GridDataset(h3Rows);
+  const movementResult = getProcessedMovementArcDataset(sourceRows);
 
   return {
     center: footfallResult.center,
     recordCount: footfallResult.recordCount,
     h3Count: h3Result?.hexCount || 0,
+    movementCount: movementResult?.flowCount || 0,
     sourceLabel,
     footfallPayload: footfallResult.payload,
     catchmentPayload,
     h3Payload: h3Result?.payload || null,
+    movementPayload: movementResult?.payload || null,
   };
 }

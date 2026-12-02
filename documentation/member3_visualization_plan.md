@@ -111,3 +111,9 @@
     - Replaced heavy `addDataToMap` camera resets in `handleResetCamera` with lightweight `updateMap` calls using `is3DModeRef` and added unmount state guards
   - **Week 3 Spatial Rendering & Heap Check:**
     - Verified multi-layer spatial rendering (H3 Res 9 grid, footfall heatmap, 500m store catchments, retail store points, and interactive tooltips) and confirmed stable DevTools heap memory (~283–284 MB after GC) across timeline, layer, and camera cycles
+* **Day 23 (Dec 2, 2026) - Customer Movement Arc Layer Implementation**
+  - **Movement Flow Dataset (`src/utils/spatialDataLoader.js`):**
+    - Added `MOVEMENT_DATASET_ID`, `buildStoreMovementFlows`, and `getProcessedMovementArcDataset` to generate pairwise store-to-store movement records (`source_lat`, `source_lng`, `target_lat`, `target_lng`, `visitor_flow`) and return `movementCount` and `movementPayload`
+  - **Arc Layer & Tooltip Config (`src/utils/mapConfig.js` & `src/components/map/SpatialMapViewer.jsx`):**
+    - Added `geopulse_store_movement_arcs` (`type: 'arc'`) with `visitor_flow` color/size visual channels, tooltip fields (`source_store_name`, `target_store_name`, `visitor_flow`), `layerOrder` integration, and `Arcs: 66` status badge readout
+    - Verified live rendering of 66 movement flow arcs across 12 Bengaluru retail stores in Kepler.gl

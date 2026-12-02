@@ -2,7 +2,8 @@ export function createGeoPulseMapConfig(
   dataId = 'bengaluru_retail_stores',
   mapState = {},
   catchmentDataId = 'bengaluru_catchment_500m',
-  h3DataId = 'bengaluru_h3_grid_res9'
+  h3DataId = 'bengaluru_h3_grid_res9',
+  movementDataId = 'bengaluru_store_movement_arcs'
 ) {
   const defaultColors = [
     '#4C0035',
@@ -166,6 +167,51 @@ export function createGeoPulseMapConfig(
             },
           },
           {
+            id: 'geopulse_store_movement_arcs',
+            type: 'arc',
+            config: {
+              dataId: movementDataId,
+              columnMode: 'points',
+              label: 'Customer Movement Flows',
+              color: [0, 229, 255],
+              highlightColor: [252, 242, 26, 255],
+              columns: {
+                lat0: 'source_lat',
+                lng0: 'source_lng',
+                lat1: 'target_lat',
+                lng1: 'target_lng',
+              },
+              isVisible: true,
+              visConfig: {
+                opacity: 0.75,
+                thickness: 2.5,
+                colorRange: {
+                  name: 'Global Warming',
+                  type: 'sequential',
+                  category: 'Uber',
+                  colors: defaultColors,
+                },
+                targetColor: [255, 195, 0],
+                allowHover: true,
+                showHighlightColor: true,
+              },
+              hidden: false,
+              textLabel: [],
+            },
+            visualChannels: {
+              colorField: {
+                name: 'visitor_flow',
+                type: 'integer',
+              },
+              colorScale: 'quantile',
+              sizeField: {
+                name: 'visitor_flow',
+                type: 'integer',
+              },
+              sizeScale: 'linear',
+            },
+          },
+          {
             id: 'geopulse_store_points',
             type: 'point',
             config: {
@@ -255,6 +301,11 @@ export function createGeoPulseMapConfig(
                 { name: 'ping_count', format: null },
                 { name: 'unique_visitors', format: null },
               ],
+              [movementDataId]: [
+                { name: 'source_store_name', format: null },
+                { name: 'target_store_name', format: null },
+                { name: 'visitor_flow', format: null },
+              ],
             },
             timezone: null,
             compareMode: false,
@@ -300,6 +351,7 @@ export function createGeoPulseMapConfig(
         },
         layerOrder: [
           'geopulse_store_points',
+          'geopulse_store_movement_arcs',
           'geopulse_store_catchment_500m',
           'geopulse_h3_grid_res9',
           'geopulse_footfall_heatmap',
