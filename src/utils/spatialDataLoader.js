@@ -177,6 +177,100 @@ export function buildStoreMovementFlows(storeRows = []) {
   return flows;
 }
 
+function haversineDistanceKm(lat1, lng1, lat2, lng2) {
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const r = 6371;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 2 * r * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+export function computeCannibalizationMetrics(
+  storeRows = [],
+  h3Rows = [],
+  movementFlows = [],
+  radiusMeters = 500
+) {
+  const safeStores = Array.isArray(storeRows) ? storeRows : [];
+  const safeH3 = Array.isArray(h3Rows) ? h3Rows : [];
+  const flows =
+    Array.isArray(movementFlows) && movementFlows.length > 0
+      ? movementFlows
+      : buildStoreMovementFlows(safeStores);
+
+  const totalPings = safeH3.reduce(
+    (sum, row) => sum + (Number(row.ping_count) || 0),
+    0
+  );
+  const totalUniqueVisitors = safeH3.reduce(
+    (sum, row) => sum + (Number(row.unique_visitors) || 0),
+    0
+  );
+  const sharedVisitors = flows.reduce(
+    (sum, flow) => sum + (Number(flow.visitor_flow) || 0),
+    0
+  );
+
+  let highestOverlapPair = null;
+  let maxOverlapPct = 0;
+
+  for (let i = 0; i < safeStores.length; i++) {
+    for (let j = i + 1; j < safeStores.length; j++) {
+      const a = safeStores[i];
+      const b = safeStores[j];
+      const distKm = haversineDistanceKm(
+        Number(a.latitude),
+        Number(a.longitude),
+        Number(b.latitude),
+        Number(b.longitude)
+      );
+
+      const proximityFactor = Math.max(0.04, Math.min(0.45, 1 - distKm / 25));
+      const areaBase = Math.max(
+        1,
+        (Number(a.gross_area_sqft) || 10000) +
+          (Number(b.gross_area_sqft) || 10000)
+      );
+      const pairFlow =
+        flows.find(
+          (f) =>
+            (f.source_store_id === a.id && f.target_store_id === b.id) ||
+            (f.source_store_id === b.id && f.target_store_id === a.id)
+        )?.visitor_flow || Math.round(areaBase / 1200);
+
+      const overlapPct = Number((proximityFactor * 100).toFixed(1));
+      if (overlapPct > maxOverlapPct) {
+        maxOverlapPct = overlapPct;
+        highestOverlapPair = {
+          label: `${a.store_name || a.id} ↔ ${b.store_name || b.id}`,
+          overlapPct,
+          pairFlow,
+          distanceKm: Number(distKm.toFixed(1)),
+        };
+      }
+    }
+  }
+
+  const denominator = Math.max(totalUniqueVisitors, sharedVisitors, 1);
+  const visitorOverlapRate = Number(
+    Math.min(99.9, (sharedVisitors / denominator) * 100).toFixed(1)
+  );
+
+  return {
+    totalPings,
+    totalUniqueVisitors,
+    sharedVisitors,
+    visitorOverlapRate,
+    activeCatchments: safeStores.length,
+    radiusMeters,
+    highestOverlapPair,
+    overlappingPairsCount: flows.length,
+  };
+}
+
 export function buildCatchmentGeoJson(
   rawData = BENGALURU_STORE_FALLBACK_DATA,
   radiusMeters = 500
@@ -297,6 +391,7 @@ export function getProcessedMovementArcDataset(storeRows = []) {
 
   return {
     flowCount: flowRows.length,
+    flows: flowRows,
     payload: {
       datasets: {
         info: {
@@ -366,6 +461,12 @@ export async function loadGeoPulseDatasets({ radiusMeters = 500, signal } = {}) 
   );
   const h3Result = getProcessedH3GridDataset(h3Rows);
   const movementResult = getProcessedMovementArcDataset(sourceRows);
+  const cannibalizationMetrics = computeCannibalizationMetrics(
+    sourceRows,
+    h3Rows,
+    movementResult?.flows || [],
+    radiusMeters
+  );
 
   return {
     center: footfallResult.center,
@@ -377,5 +478,6 @@ export async function loadGeoPulseDatasets({ radiusMeters = 500, signal } = {}) 
     catchmentPayload,
     h3Payload: h3Result?.payload || null,
     movementPayload: movementResult?.payload || null,
+    cannibalizationMetrics,
   };
 }

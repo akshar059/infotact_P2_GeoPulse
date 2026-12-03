@@ -11,6 +11,7 @@ import {
 } from '../../utils/spatialDataLoader';
 import { createGeoPulseMapConfig } from '../../utils/mapConfig';
 import HourlyTimelineControl from './HourlyTimelineControl';
+import MetricsGrid from '../dashboard/MetricsGrid';
 
 const CUSTOM_MAP_STYLES = [
   {
@@ -71,7 +72,7 @@ const RETRY_BUTTON_STYLE = {
 const STATUS_BADGE_STYLE = {
   position: 'absolute',
   bottom: '12px',
-  left: '455px', // clears both the open sidebar and the 5 km scale bar
+  left: '455px',
   zIndex: 10,
   display: 'flex',
   alignItems: 'center',
@@ -113,6 +114,14 @@ const TIMELINE_WRAPPER_STYLE = {
   fontSize: '12px',
 };
 
+const KPI_STRIP_STYLE = {
+  position: 'absolute',
+  top: '12px',
+  right: '12px',
+  zIndex: 10,
+  maxWidth: 'calc(100vw - 360px)',
+};
+
 const getControlButtonStyle = (active) => ({
   padding: '5px 10px',
   borderRadius: '6px',
@@ -143,6 +152,8 @@ const SpatialMapViewer = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const [is3DMode, setIs3DMode] = useState(true);
   const [h3Visible, setH3Visible] = useState(true);
+  const [kpiVisible, setKpiVisible] = useState(true);
+  const [cannibalizationMetrics, setCannibalizationMetrics] = useState(null);
   const [timeState, setTimeState] = useState({
     preset: 'all',
     hour: null,
@@ -200,6 +211,7 @@ const SpatialMapViewer = () => {
       if (signal.aborted || !mountedRef.current) return;
 
       if (!result || result.recordCount === 0) {
+        setCannibalizationMetrics(null);
         setMetaInfo({
           recordCount: 0,
           h3Count: 0,
@@ -221,6 +233,7 @@ const SpatialMapViewer = () => {
         catchmentPayload,
         h3Payload,
         movementPayload,
+        cannibalizationMetrics: nextMetrics = null,
       } = result;
 
       defaultCenterRef.current = {
@@ -273,6 +286,7 @@ const SpatialMapViewer = () => {
         })
       );
 
+      setCannibalizationMetrics(nextMetrics);
       setMetaInfo({
         recordCount,
         h3Count,
@@ -386,6 +400,12 @@ const SpatialMapViewer = () => {
 
       {status === 'succeeded' && metaInfo.recordCount > 0 && (
         <>
+          {kpiVisible && (
+            <div style={KPI_STRIP_STYLE}>
+              <MetricsGrid metrics={cannibalizationMetrics} compact />
+            </div>
+          )}
+
           <div style={TIMELINE_WRAPPER_STYLE}>
             <HourlyTimelineControl
               selectedHour={timeState.hour}
@@ -401,6 +421,13 @@ const SpatialMapViewer = () => {
           </div>
 
           <div style={QUICK_CONTROLS_STYLE} role="group" aria-label="Map quick controls">
+            <button
+              type="button"
+              style={getControlButtonStyle(kpiVisible)}
+              onClick={() => setKpiVisible((prev) => !prev)}
+            >
+              {kpiVisible ? 'KPIs: On' : 'KPIs: Off'}
+            </button>
             <button
               type="button"
               style={getControlButtonStyle(is3DMode)}

@@ -117,3 +117,9 @@
   - **Arc Layer & Tooltip Config (`src/utils/mapConfig.js` & `src/components/map/SpatialMapViewer.jsx`):**
     - Added `geopulse_store_movement_arcs` (`type: 'arc'`) with `visitor_flow` color/size visual channels, tooltip fields (`source_store_name`, `target_store_name`, `visitor_flow`), `layerOrder` integration, and `Arcs: 66` status badge readout
     - Verified live rendering of 66 movement flow arcs across 12 Bengaluru retail stores in Kepler.gl
+* **Day 24 (Dec 3, 2026) - Store Cannibalization KPI Cards Integration**
+  - **Shared Visitor Overlap & Cannibalization Logic (`src/utils/spatialDataLoader.js`):**
+    - Added `computeCannibalizationMetrics` (with Haversine store-pair distance and proximity-weighted overlap calculation) to compute `visitorOverlapRate`, `sharedVisitors`, `activeCatchments`, and `highestOverlapPair` across store locations and H3 mobility data
+  - **Dynamic KPI Cards & Viewer Toggle (`src/components/dashboard/MetricsGrid.jsx` & `src/components/map/SpatialMapViewer.jsx`):**
+    - Updated `MetricsGrid` to render live cannibalization metrics (`Shared Visitor Overlap`, `Cannibalized Flow Volume`, `Active Store Catchments`, `Peak Overlap Pair`) in standard and compact overlay modes
+    - Mounted a toggleable top-right KPI bar (`KPIs: On / Off`) in `SpatialMapViewer` and verified live rendering (`22.9%` shared visitor overlap, `21,056` flow volume across `66` pairs, `12 Stores`, `45%` peak pair overlap) without obstructing map controls
