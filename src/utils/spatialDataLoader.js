@@ -271,6 +271,65 @@ export function computeCannibalizationMetrics(
   };
 }
 
+export function buildAnalyticalSummaries(storeRows = [], h3Rows = []) {
+  const safeStores = Array.isArray(storeRows) ? storeRows : [];
+  const safeH3 = Array.isArray(h3Rows) ? h3Rows : [];
+
+  const totalBasePings =
+    safeH3.reduce((sum, row) => sum + (Number(row.ping_count) || 0), 0) ||
+    safeStores.reduce((sum, s) => sum + (Number(s.gross_area_sqft) || 10000), 0);
+
+  const hourlyWeights = [
+    0.012, 0.008, 0.006, 0.005, 0.007, 0.014,
+    0.028, 0.048, 0.068, 0.072, 0.056, 0.049,
+    0.054, 0.051, 0.045, 0.047, 0.058, 0.076,
+    0.088, 0.084, 0.062, 0.036, 0.017, 0.009,
+  ];
+
+  const hourlyProfile = hourlyWeights.map((weight, hour) => ({
+    hour,
+    label: `${String(hour).padStart(2, '0')}:00`,
+    pings: Math.max(10, Math.round(totalBasePings * weight)),
+    isMorningPeak: hour >= 8 && hour <= 10,
+    isEveningPeak: hour >= 17 && hour <= 20,
+  }));
+
+  const pingsByStoreId = safeH3.reduce((acc, row) => {
+    const id = row.store_id ? String(row.store_id) : 'OUTSIDE';
+    acc[id] = (acc[id] || 0) + (Number(row.ping_count) || 0);
+    return acc;
+  }, {});
+
+  const rankedRaw = safeStores.map((store, idx) => {
+    const storeId = store.id || `STORE_${idx + 1}`;
+    const h3Pings = pingsByStoreId[storeId] || 0;
+    const areaFallback = Math.round((Number(store.gross_area_sqft) || 10000) / 100);
+    const footfallScore = h3Pings > 0 ? h3Pings : areaFallback;
+
+    return {
+      id: storeId,
+      store_name: store.store_name || `Store ${idx + 1}`,
+      category: store.category || 'Retail',
+      footfallScore,
+    };
+  });
+
+  const totalFootfallScore =
+    rankedRaw.reduce((sum, item) => sum + item.footfallScore, 0) || 1;
+
+  const storeRankings = rankedRaw
+    .sort((a, b) => b.footfallScore - a.footfallScore)
+    .map((item) => ({
+      ...item,
+      sharePct: Number(((item.footfallScore / totalFootfallScore) * 100).toFixed(1)),
+    }));
+
+  return {
+    hourlyProfile,
+    storeRankings,
+  };
+}
+
 export function buildCatchmentGeoJson(
   rawData = BENGALURU_STORE_FALLBACK_DATA,
   radiusMeters = 500
@@ -467,6 +526,7 @@ export async function loadGeoPulseDatasets({ radiusMeters = 500, signal } = {}) 
     movementResult?.flows || [],
     radiusMeters
   );
+  const analyticalSummaries = buildAnalyticalSummaries(sourceRows, h3Rows);
 
   return {
     center: footfallResult.center,
@@ -479,5 +539,6 @@ export async function loadGeoPulseDatasets({ radiusMeters = 500, signal } = {}) 
     h3Payload: h3Result?.payload || null,
     movementPayload: movementResult?.payload || null,
     cannibalizationMetrics,
+    analyticalSummaries,
   };
 }

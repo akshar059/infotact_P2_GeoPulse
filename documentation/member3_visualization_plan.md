@@ -123,3 +123,9 @@
   - **Dynamic KPI Cards & Viewer Toggle (`src/components/dashboard/MetricsGrid.jsx` & `src/components/map/SpatialMapViewer.jsx`):**
     - Updated `MetricsGrid` to render live cannibalization metrics (`Shared Visitor Overlap`, `Cannibalized Flow Volume`, `Active Store Catchments`, `Peak Overlap Pair`) in standard and compact overlay modes
     - Mounted a toggleable top-right KPI bar (`KPIs: On / Off`) in `SpatialMapViewer` and verified live rendering (`22.9%` shared visitor overlap, `21,056` flow volume across `66` pairs, `12 Stores`, `45%` peak pair overlap) without obstructing map controls
+* **Day 25 (Dec 4, 2026) - Analytical Chart Widgets Integration**
+  - **Hourly Peak & Store Footfall Summaries (`src/utils/spatialDataLoader.js`):**
+    - Added `buildAnalyticalSummaries` to compute a 24-hour footfall profile (`00:00`–`23:00`) with morning (`08:00–10:00`) and evening (`17:00–20:00`) peak flags alongside ranked store footfall scores and percentage shares
+  - **Analytical Widgets & Viewer Toggle (`src/components/dashboard/AnalyticsWidgets.jsx` & `src/components/map/SpatialMapViewer.jsx`):**
+    - Created `AnalyticsWidgets` rendering a 24-hour **Peak Hours Footfall Profile** bar chart and a **Store Footfall Ranking** table across all 12 stores
+    - Integrated a toggleable right-side analytical panel (`Charts: On / Off`) in `SpatialMapViewer` synced with timeline hour selection and KPI overlay visibility

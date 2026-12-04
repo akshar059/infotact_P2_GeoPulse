@@ -12,6 +12,7 @@ import {
 import { createGeoPulseMapConfig } from '../../utils/mapConfig';
 import HourlyTimelineControl from './HourlyTimelineControl';
 import MetricsGrid from '../dashboard/MetricsGrid';
+import AnalyticsWidgets from '../dashboard/AnalyticsWidgets';
 
 const CUSTOM_MAP_STYLES = [
   {
@@ -122,6 +123,13 @@ const KPI_STRIP_STYLE = {
   maxWidth: 'calc(100vw - 360px)',
 };
 
+const ANALYTICS_PANEL_STYLE = {
+  position: 'absolute',
+  top: '96px',
+  right: '12px',
+  zIndex: 10,
+};
+
 const getControlButtonStyle = (active) => ({
   padding: '5px 10px',
   borderRadius: '6px',
@@ -153,7 +161,12 @@ const SpatialMapViewer = () => {
   const [is3DMode, setIs3DMode] = useState(true);
   const [h3Visible, setH3Visible] = useState(true);
   const [kpiVisible, setKpiVisible] = useState(true);
+  const [chartsVisible, setChartsVisible] = useState(true);
   const [cannibalizationMetrics, setCannibalizationMetrics] = useState(null);
+  const [analyticalSummaries, setAnalyticalSummaries] = useState({
+    hourlyProfile: [],
+    storeRankings: [],
+  });
   const [timeState, setTimeState] = useState({
     preset: 'all',
     hour: null,
@@ -212,6 +225,7 @@ const SpatialMapViewer = () => {
 
       if (!result || result.recordCount === 0) {
         setCannibalizationMetrics(null);
+        setAnalyticalSummaries({ hourlyProfile: [], storeRankings: [] });
         setMetaInfo({
           recordCount: 0,
           h3Count: 0,
@@ -234,6 +248,10 @@ const SpatialMapViewer = () => {
         h3Payload,
         movementPayload,
         cannibalizationMetrics: nextMetrics = null,
+        analyticalSummaries: nextSummaries = {
+          hourlyProfile: [],
+          storeRankings: [],
+        },
       } = result;
 
       defaultCenterRef.current = {
@@ -287,6 +305,7 @@ const SpatialMapViewer = () => {
       );
 
       setCannibalizationMetrics(nextMetrics);
+      setAnalyticalSummaries(nextSummaries);
       setMetaInfo({
         recordCount,
         h3Count,
@@ -406,6 +425,16 @@ const SpatialMapViewer = () => {
             </div>
           )}
 
+          {chartsVisible && (
+            <div style={{ ...ANALYTICS_PANEL_STYLE, top: kpiVisible ? '96px' : '12px' }}>
+              <AnalyticsWidgets
+                hourlyProfile={analyticalSummaries.hourlyProfile}
+                storeRankings={analyticalSummaries.storeRankings}
+                selectedHour={timeState.hour}
+              />
+            </div>
+          )}
+
           <div style={TIMELINE_WRAPPER_STYLE}>
             <HourlyTimelineControl
               selectedHour={timeState.hour}
@@ -427,6 +456,13 @@ const SpatialMapViewer = () => {
               onClick={() => setKpiVisible((prev) => !prev)}
             >
               {kpiVisible ? 'KPIs: On' : 'KPIs: Off'}
+            </button>
+            <button
+              type="button"
+              style={getControlButtonStyle(chartsVisible)}
+              onClick={() => setChartsVisible((prev) => !prev)}
+            >
+              {chartsVisible ? 'Charts: On' : 'Charts: Off'}
             </button>
             <button
               type="button"
