@@ -376,7 +376,7 @@ export function createGeoPulseMapConfig(
         mapViewMode: mapState.mapViewMode ?? (initialPitch > 0 ? 'MODE_3D' : 'MODE_2D'),
       },
       mapStyle: {
-        styleType: 'carto_voyager',
+        styleType: mapState.styleType ?? 'carto_dark',
         topLayerGroups: {},
         visibleLayerGroups: {
           label: true,

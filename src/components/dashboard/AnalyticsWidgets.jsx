@@ -1,26 +1,29 @@
 import React, { useMemo } from 'react';
 
+const KEPLER_FONT_FAMILY =
+  "'ff-clan-pro', 'Helvetica Neue', Helvetica, 'Segoe UI', sans-serif";
+
 const CONTAINER_STYLE = {
   width: '360px',
-  maxHeight: 'calc(100vh - 230px)',
+  maxHeight: 'calc(100vh - 245px)',
   overflowY: 'auto',
   display: 'flex',
   flexDirection: 'column',
   gap: '12px',
   padding: '12px',
-  borderRadius: '10px',
-  border: '1px solid rgba(148, 163, 184, 0.25)',
-  backgroundColor: 'rgba(15, 23, 42, 0.92)',
-  color: '#f8fafc',
-  fontFamily: 'system-ui, -apple-system, sans-serif',
-  boxShadow: '0 10px 25px rgba(0, 0, 0, 0.45)',
+  borderRadius: '4px',
+  border: '1px solid rgba(106, 116, 133, 0.35)',
+  backgroundColor: 'rgba(24, 29, 43, 0.92)',
+  color: '#f0f7ff',
+  fontFamily: KEPLER_FONT_FAMILY,
+  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.4)',
 };
 
 const SECTION_CARD_STYLE = {
-  padding: '10px',
-  borderRadius: '8px',
-  border: '1px solid rgba(148, 163, 184, 0.18)',
-  backgroundColor: 'rgba(30, 41, 59, 0.72)',
+  padding: '10px 12px',
+  borderRadius: '4px',
+  border: '1px solid rgba(106, 116, 133, 0.25)',
+  backgroundColor: 'rgba(36, 43, 61, 0.72)',
 };
 
 const HEADER_ROW_STYLE = {
@@ -53,14 +56,19 @@ const AnalyticsWidgets = ({
   }, [hourlyProfile]);
 
   return (
-    <aside
-      aria-label="GeoPulse Analytical Widgets"
-      style={CONTAINER_STYLE}
-    >
+    <aside aria-label="GeoPulse Analytical Widgets" style={CONTAINER_STYLE}>
       {/* Widget 1: Peak Hours Bar Chart */}
       <section style={SECTION_CARD_STYLE}>
         <div style={HEADER_ROW_STYLE}>
-          <h4 style={{ margin: 0, fontSize: '12px', fontWeight: 700, color: '#f8fafc' }}>
+          <h4
+            style={{
+              margin: 0,
+              fontSize: '12px',
+              fontWeight: 600,
+              letterSpacing: '0.02em',
+              color: '#f0f7ff',
+            }}
+          >
             Peak Hours Footfall Profile
           </h4>
           {peakHourEntry && (
@@ -68,10 +76,11 @@ const AnalyticsWidgets = ({
               style={{
                 fontSize: '10px',
                 fontWeight: 600,
-                padding: '2px 6px',
-                borderRadius: '999px',
+                padding: '2px 7px',
+                borderRadius: '3px',
                 backgroundColor: 'rgba(245, 158, 11, 0.2)',
                 color: '#fbbf24',
+                fontVariantNumeric: 'tabular-nums',
               }}
             >
               Peak: {peakHourEntry.label}
@@ -85,13 +94,16 @@ const AnalyticsWidgets = ({
             gridTemplateColumns: 'repeat(24, minmax(0, 1fr))',
             alignItems: 'end',
             gap: '3px',
-            height: '86px',
+            height: '84px',
             paddingTop: '8px',
           }}
         >
           {hourlyProfile.map((slot) => {
             const pings = Number(slot.pings) || 0;
-            const heightPct = Math.max(8, Math.round((pings / maxHourlyPings) * 100));
+            const heightPct = Math.max(
+              8,
+              Math.round((pings / maxHourlyPings) * 100)
+            );
             const isSelected = selectedHour === slot.hour;
             const isPeakWindow = slot.isMorningPeak || slot.isEveningPeak;
 
@@ -102,7 +114,7 @@ const AnalyticsWidgets = ({
             return (
               <div
                 key={slot.hour}
-                title={`${slot.label} — ${pings.toLocaleString()} pings${
+                title={`${slot.label} — ${pings.toLocaleString()} Pings${
                   slot.isMorningPeak
                     ? ' (Morning Peak)'
                     : slot.isEveningPeak
@@ -135,9 +147,10 @@ const AnalyticsWidgets = ({
           style={{
             display: 'flex',
             justifyContent: 'space-between',
-            marginTop: '5px',
-            fontSize: '9px',
-            color: '#94a3b8',
+            marginTop: '6px',
+            fontSize: '9.5px',
+            color: '#a0a7b4',
+            fontVariantNumeric: 'tabular-nums',
           }}
         >
           <span>00:00</span>
@@ -150,10 +163,18 @@ const AnalyticsWidgets = ({
       {/* Widget 2: Store Footfall Ranking Table */}
       <section style={SECTION_CARD_STYLE}>
         <div style={HEADER_ROW_STYLE}>
-          <h4 style={{ margin: 0, fontSize: '12px', fontWeight: 700, color: '#f8fafc' }}>
+          <h4
+            style={{
+              margin: 0,
+              fontSize: '12px',
+              fontWeight: 600,
+              letterSpacing: '0.02em',
+              color: '#f0f7ff',
+            }}
+          >
             Store Footfall Ranking
           </h4>
-          <span style={{ fontSize: '10px', color: '#94a3b8' }}>
+          <span style={{ fontSize: '10px', color: '#a0a7b4' }}>
             Top {storeRankings.length} Stores
           </span>
         </div>
@@ -168,13 +189,30 @@ const AnalyticsWidgets = ({
             }}
           >
             <thead>
-              <tr style={{ borderBottom: '1px solid rgba(148, 163, 184, 0.25)', color: '#94a3b8' }}>
+              <tr
+                style={{
+                  borderBottom: '1px solid rgba(106, 116, 133, 0.3)',
+                  color: '#a0a7b4',
+                }}
+              >
                 <th style={{ padding: '4px 4px', fontWeight: 600 }}>#</th>
                 <th style={{ padding: '4px 6px', fontWeight: 600 }}>Store</th>
-                <th style={{ padding: '4px 6px', fontWeight: 600, textAlign: 'right' }}>
+                <th
+                  style={{
+                    padding: '4px 6px',
+                    fontWeight: 600,
+                    textAlign: 'right',
+                  }}
+                >
                   Footfall
                 </th>
-                <th style={{ padding: '4px 4px', fontWeight: 600, textAlign: 'right' }}>
+                <th
+                  style={{
+                    padding: '4px 4px',
+                    fontWeight: 600,
+                    textAlign: 'right',
+                  }}
+                >
                   Share
                 </th>
               </tr>
@@ -184,10 +222,17 @@ const AnalyticsWidgets = ({
                 <tr
                   key={store.id || idx}
                   style={{
-                    borderBottom: '1px solid rgba(148, 163, 184, 0.12)',
+                    borderBottom: '1px solid rgba(106, 116, 133, 0.16)',
                   }}
                 >
-                  <td style={{ padding: '5px 4px', color: '#94a3b8', fontWeight: 600 }}>
+                  <td
+                    style={{
+                      padding: '5px 4px',
+                      color: '#a0a7b4',
+                      fontWeight: 600,
+                      fontVariantNumeric: 'tabular-nums',
+                    }}
+                  >
                     {idx + 1}
                   </td>
                   <td
@@ -197,7 +242,7 @@ const AnalyticsWidgets = ({
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
-                      color: '#f8fafc',
+                      color: '#f0f7ff',
                     }}
                     title={`${store.store_name} (${store.category})`}
                   >
@@ -208,7 +253,7 @@ const AnalyticsWidgets = ({
                       padding: '5px 6px',
                       textAlign: 'right',
                       fontVariantNumeric: 'tabular-nums',
-                      color: '#e2e8f0',
+                      color: '#d3d8e0',
                     }}
                   >
                     {Number(store.footfallScore || 0).toLocaleString()}

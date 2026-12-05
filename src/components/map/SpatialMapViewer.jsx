@@ -1,7 +1,12 @@
 import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react';
 import KeplerGl from '@kepler.gl/components';
 import { useDispatch } from 'react-redux';
-import { addDataToMap, setFilter, updateMap } from '@kepler.gl/actions';
+import {
+  addDataToMap,
+  setFilter,
+  updateMap,
+  mapStyleChange,
+} from '@kepler.gl/actions';
 import {
   loadGeoPulseDatasets,
   FOOTFALL_DATASET_ID,
@@ -16,10 +21,10 @@ import AnalyticsWidgets from '../dashboard/AnalyticsWidgets';
 
 const CUSTOM_MAP_STYLES = [
   {
-    id: 'carto_voyager',
-    label: 'Carto Voyager (OSM)',
-    url: 'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json',
-    icon: 'https://carto.com/help/images/building-maps/basemaps/voyager_labels.png',
+    id: 'midnight_commander',
+    label: 'Midnight Commander (Teal)',
+    url: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+    icon: 'https://carto.com/help/images/building-maps/basemaps/dark_labels.png',
   },
   {
     id: 'carto_dark',
@@ -27,12 +32,21 @@ const CUSTOM_MAP_STYLES = [
     url: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
     icon: 'https://carto.com/help/images/building-maps/basemaps/dark_labels.png',
   },
+  {
+    id: 'carto_voyager',
+    label: 'Carto Voyager (OSM)',
+    url: 'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json',
+    icon: 'https://carto.com/help/images/building-maps/basemaps/voyager_labels.png',
+  },
 ];
 
 const MAP_STYLES_BY_ID = CUSTOM_MAP_STYLES.reduce((acc, style) => {
   acc[style.id] = style;
   return acc;
 }, {});
+
+const KEPLER_FONT_FAMILY =
+  "'ff-clan-pro', 'Helvetica Neue', Helvetica, 'Segoe UI', sans-serif";
 
 const VIEWER_CONTAINER_STYLE = {
   width: '100vw',
@@ -43,7 +57,17 @@ const VIEWER_CONTAINER_STYLE = {
   position: 'relative',
   top: 0,
   left: 0,
+  backgroundColor: '#05141c',
 };
+
+const MAP_CANVAS_WRAPPER_STYLE = (isNight) => ({
+  width: '100%',
+  height: '100%',
+  filter: isNight
+    ? 'contrast(1.25) brightness(0.88) saturate(1.15)'
+    : 'none',
+  transition: 'filter 0.3s ease-in-out',
+});
 
 const OVERLAY_STYLE = {
   position: 'absolute',
@@ -53,21 +77,23 @@ const OVERLAY_STYLE = {
   flexDirection: 'column',
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: 'rgba(15, 23, 42, 0.72)',
+  backgroundColor: 'rgba(15, 23, 42, 0.78)',
   color: '#f8fafc',
   gap: '12px',
   padding: '24px',
   textAlign: 'center',
+  fontFamily: KEPLER_FONT_FAMILY,
 };
 
 const RETRY_BUTTON_STYLE = {
   padding: '8px 16px',
-  borderRadius: '6px',
+  borderRadius: '4px',
   border: 'none',
   backgroundColor: '#2563eb',
   color: '#ffffff',
   cursor: 'pointer',
   fontWeight: 600,
+  fontFamily: KEPLER_FONT_FAMILY,
 };
 
 const STATUS_BADGE_STYLE = {
@@ -78,13 +104,14 @@ const STATUS_BADGE_STYLE = {
   display: 'flex',
   alignItems: 'center',
   gap: '12px',
-  backgroundColor: 'rgba(15, 23, 42, 0.88)',
-  color: '#e2e8f0',
+  backgroundColor: 'rgba(24, 29, 43, 0.92)',
+  color: '#d3d8e0',
   padding: '8px 16px',
-  borderRadius: '5000px',
-  border: '1px solid rgba(148, 163, 184, 0.25)',
-  fontSize: '9px',
-  fontFamily: 'system-ui, -apple-system, sans-serif',
+  borderRadius: '4px',
+  border: '1px solid rgba(106, 116, 133, 0.35)',
+  fontSize: '10px',
+  fontFamily: KEPLER_FONT_FAMILY,
+  fontVariantNumeric: 'tabular-nums',
   letterSpacing: '0.02em',
   pointerEvents: 'none',
 };
@@ -96,10 +123,11 @@ const QUICK_CONTROLS_STYLE = {
   zIndex: 10,
   display: 'flex',
   gap: '6px',
-  backgroundColor: 'rgba(15, 23, 42, 0.86)',
+  backgroundColor: 'rgba(24, 29, 43, 0.92)',
   padding: '6px',
-  borderRadius: '8px',
-  border: '1px solid rgba(148, 163, 184, 0.25)',
+  borderRadius: '4px',
+  border: '1px solid rgba(106, 116, 133, 0.35)',
+  fontFamily: KEPLER_FONT_FAMILY,
 };
 
 const TIMELINE_WRAPPER_STYLE = {
@@ -107,12 +135,13 @@ const TIMELINE_WRAPPER_STYLE = {
   bottom: '56px',
   right: '12px',
   zIndex: 10,
-  backgroundColor: 'rgba(15, 23, 42, 0.88)',
-  color: '#f8fafc',
-  padding: '8px 12px',
-  borderRadius: '8px',
-  border: '1px solid rgba(148, 163, 184, 0.25)',
+  backgroundColor: 'rgba(24, 29, 43, 0.92)',
+  color: '#f0f7ff',
+  padding: '10px 14px',
+  borderRadius: '4px',
+  border: '1px solid rgba(106, 116, 133, 0.35)',
   fontSize: '12px',
+  fontFamily: KEPLER_FONT_FAMILY,
 };
 
 const KPI_STRIP_STYLE = {
@@ -125,19 +154,21 @@ const KPI_STRIP_STYLE = {
 
 const ANALYTICS_PANEL_STYLE = {
   position: 'absolute',
-  top: '96px',
+  top: '112px',
   right: '12px',
   zIndex: 10,
 };
 
 const getControlButtonStyle = (active) => ({
   padding: '5px 10px',
-  borderRadius: '6px',
-  border: '1px solid rgba(148, 163, 184, 0.35)',
-  backgroundColor: active ? '#2563eb' : 'rgba(30, 41, 59, 0.9)',
-  color: '#f8fafc',
-  fontSize: '12px',
+  borderRadius: '4px',
+  border: '1px solid rgba(106, 116, 133, 0.4)',
+  backgroundColor: active ? '#2563eb' : 'rgba(36, 43, 61, 0.95)',
+  color: '#f0f7ff',
+  fontSize: '11.5px',
   fontWeight: 600,
+  fontFamily: KEPLER_FONT_FAMILY,
+  letterSpacing: '0.02em',
   cursor: 'pointer',
 });
 
@@ -145,6 +176,7 @@ const SpatialMapViewer = () => {
   const dispatch = useDispatch();
   const controllerRef = useRef(null);
   const is3DModeRef = useRef(true);
+  const isNightModeRef = useRef(true);
   const mountedRef = useRef(true);
   const defaultCenterRef = useRef({
     latitude: 12.9279,
@@ -159,6 +191,7 @@ const SpatialMapViewer = () => {
   const [status, setStatus] = useState('idle');
   const [errorMessage, setErrorMessage] = useState('');
   const [is3DMode, setIs3DMode] = useState(true);
+  const [isNightMode, setIsNightMode] = useState(true);
   const [h3Visible, setH3Visible] = useState(true);
   const [kpiVisible, setKpiVisible] = useState(true);
   const [chartsVisible, setChartsVisible] = useState(true);
@@ -190,6 +223,10 @@ const SpatialMapViewer = () => {
   useEffect(() => {
     is3DModeRef.current = is3DMode;
   }, [is3DMode]);
+
+  useEffect(() => {
+    isNightModeRef.current = isNightMode;
+  }, [isNightMode]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -268,6 +305,9 @@ const SpatialMapViewer = () => {
         movementPayload?.datasets?.info?.id || MOVEMENT_DATASET_ID;
 
       const current3D = is3DModeRef.current;
+      const activeStyleId = isNightModeRef.current
+        ? 'midnight_commander'
+        : 'carto_voyager';
       const mapConfig = createGeoPulseMapConfig(
         dataId,
         {
@@ -276,13 +316,14 @@ const SpatialMapViewer = () => {
           zoom: center?.zoom,
           pitch: current3D ? 38 : 0,
           mapViewMode: current3D ? 'MODE_3D' : 'MODE_2D',
+          styleType: activeStyleId,
         },
         catchmentDataId,
         h3DataId,
         movementDataId
       );
 
-      mapConfig.config.mapStyle.styleType = 'carto_voyager';
+      mapConfig.config.mapStyle.styleType = activeStyleId;
       mapConfig.config.mapStyle.mapStyles = MAP_STYLES_BY_ID;
 
       const datasetsToAdd = [footfallPayload.datasets, catchmentPayload.datasets];
@@ -330,31 +371,32 @@ const SpatialMapViewer = () => {
     };
   }, [executeLoad]);
 
+  const handleToggleNightMode = useCallback(() => {
+    const nextNight = !isNightMode;
+    const nextStyleId = nextNight ? 'midnight_commander' : 'carto_voyager';
+    setIsNightMode(nextNight);
+    dispatch(mapStyleChange(nextStyleId));
+  }, [dispatch, isNightMode]);
+
   const handleToggle3D = useCallback(() => {
-    setIs3DMode((prev) => {
-      const next3D = !prev;
-      dispatch(
-        updateMap({
-          pitch: next3D ? 38 : 0,
-          bearing: 0,
-          mapViewMode: next3D ? 'MODE_3D' : 'MODE_2D',
-        })
-      );
-      return next3D;
-    });
-  }, [dispatch]);
+    const next3D = !is3DMode;
+    setIs3DMode(next3D);
+    dispatch(
+      updateMap({
+        pitch: next3D ? 38 : 0,
+        bearing: 0,
+        mapViewMode: next3D ? 'MODE_3D' : 'MODE_2D',
+      })
+    );
+  }, [dispatch, is3DMode]);
 
   const handleToggleH3Layer = useCallback(() => {
-    setH3Visible((prev) => {
-      const nextVisible = !prev;
-      const upperBound = nextVisible ? 1000000000 : 0;
-
-      dispatch(setFilter(0, 'name', ['ping_count']));
-      dispatch(setFilter(0, 'value', [0, upperBound]));
-
-      return nextVisible;
-    });
-  }, [dispatch]);
+    const nextVisible = !h3Visible;
+    const upperBound = nextVisible ? 1000000000 : 0;
+    setH3Visible(nextVisible);
+    dispatch(setFilter(0, 'name', ['ping_count']));
+    dispatch(setFilter(0, 'value', [0, upperBound]));
+  }, [dispatch, h3Visible]);
 
   const handleResetCamera = useCallback(() => {
     const current3D = is3DModeRef.current;
@@ -415,7 +457,9 @@ const SpatialMapViewer = () => {
         </div>
       )}
 
-      <KeplerGl {...keplerProps} />
+      <div style={MAP_CANVAS_WRAPPER_STYLE(isNightMode)}>
+        <KeplerGl {...keplerProps} />
+      </div>
 
       {status === 'succeeded' && metaInfo.recordCount > 0 && (
         <>
@@ -426,7 +470,7 @@ const SpatialMapViewer = () => {
           )}
 
           {chartsVisible && (
-            <div style={{ ...ANALYTICS_PANEL_STYLE, top: kpiVisible ? '96px' : '12px' }}>
+            <div style={{ ...ANALYTICS_PANEL_STYLE, top: kpiVisible ? '112px' : '12px' }}>
               <AnalyticsWidgets
                 hourlyProfile={analyticalSummaries.hourlyProfile}
                 storeRankings={analyticalSummaries.storeRankings}
@@ -450,6 +494,13 @@ const SpatialMapViewer = () => {
           </div>
 
           <div style={QUICK_CONTROLS_STYLE} role="group" aria-label="Map quick controls">
+            <button
+              type="button"
+              style={getControlButtonStyle(isNightMode)}
+              onClick={handleToggleNightMode}
+            >
+              {isNightMode ? 'Night: On' : 'Night: Off'}
+            </button>
             <button
               type="button"
               style={getControlButtonStyle(kpiVisible)}
