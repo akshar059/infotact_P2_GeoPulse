@@ -129,3 +129,6 @@
   - **Analytical Widgets & Viewer Toggle (`src/components/dashboard/AnalyticsWidgets.jsx` & `src/components/map/SpatialMapViewer.jsx`):**
     - Created `AnalyticsWidgets` rendering a 24-hour **Peak Hours Footfall Profile** bar chart and a **Store Footfall Ranking** table across all 12 stores
     - Integrated a toggleable right-side analytical panel (`Charts: On / Off`) in `SpatialMapViewer` synced with timeline hour selection and KPI overlay visibility
+- **Day 26 (Dec 5, 2026) - Cross-browser rendering checks & Map state cache cleanup**
+  - Verified desktop layout, Kepler.gl WebGL rendering, HUD panels (`MetricsGrid`, `AnalyticsWidgets`, `HourlyTimelineControl`), status badge, and quick controls across browser/viewport sizes without console or render warnings.
+  - Audited `SpatialMapViewer.jsx` state and ref lifecycle (`AbortController`, `mountedRef`, camera/filter reset in `handleResetCamera`, and `mapStyleChange` / `updateMap` / `setFilter` dispatches) to clear stale state on reload and view reset.
