@@ -64,7 +64,31 @@ The analysis requires anonymized visitor IDs, store IDs, timestamps, and locatio
 
 \## 5. Current Status
 
-Metric definitions have been documented. Actual analytics implementation is pending the availability of the project GPS dataset.
 
 
+The analytics model definitions have been created using dbt and DuckDB.
+
+
+
+Implemented model files:
+
+
+
+\- `mart\_unique\_visitors.sql`
+
+\- `mart\_hourly\_footfall.sql`
+
+\- `mart\_peak\_hours.sql`
+
+\- `mart\_store\_movement.sql`
+
+\- `mart\_store\_overlap.sql`
+
+
+
+These models define unique visitors, hourly footfall, peak visiting hours, store-to-store movement, and visitor overlap between stores.
+
+
+
+Actual analytics results and data-based validation are pending the availability of the project GPS dataset.
 
