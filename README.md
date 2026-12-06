@@ -346,14 +346,35 @@ Empirical mobility profiling derived from the 98,116 cleaned GPS pings and 31,88
 
 ---
 
+## 📊 Week 3 & Week 4: Catchment KPI Benchmarking, Pipeline Validation & Final Integration
+
+Consolidation of processed spatial join datasets (`gps_mobility_spatial_joined_100k.parquet`), Snowflake analytical views, and cross-module deliverables ahead of final project submission:
+
+### 1. Validated Store Catchment Performance Summary
+Across **98,426** spatially evaluated records (`31,881` in-catchment observations; `32.39%` capture rate across all **1,200** active devices):
+
+| Store ID | Retail Location | Category | Captured Visits | Unique Visitors | Avg Distance (m) |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| `STORE_001` | Nexus Koramangala Mall | Mall & Entertainment | 4,535 | 1,166 | 293.99 |
+| `STORE_002` | Decathlon Electronic City | Sports & Fitness | 4,349 | 1,169 | 294.20 |
+| `STORE_004` | Reliance Digital Bellandur | Consumer Electronics | 3,324 | 1,111 | 302.78 |
+| `STORE_003` | Nature's Basket HSR Layout | Gourmet Grocery | 3,157 | 1,112 | 293.39 |
+| `STORE_005` | Zara Central Commercial St | Fashion & Apparel | 2,560 | 1,049 | 298.14 |
+
+### 2. End-to-End Pipeline & Snowflake Schema Verification
+- Confirmed schema alignment across all **13 raw columns** (`ping_id`, `device_id`, `latitude`, `longitude`, `timestamp`, `horizontal_accuracy_m`, `altitude_m`, `speed_kmh`, `heading_deg`, `battery_pct`, `activity_type`, `h3_res9`, `geohash`) and **19 enriched spatial-join columns** (`store_id`, `store_name`, `store_category`, `distance_to_store_m`, `in_500m_catchment`, `time_diff_sec`).
+- Verified SQL execution order across `01_database_and_schemas.sql` through `05_analytics_views_and_marts.sql` for `FACT_DEVICE_STORE_SESSIONS` and `VW_CROSS_STORE_AFFINITY`.
+
+---
+
 ## 📅 Project Roadmap & Milestones
 
 | Week | Focus Area | Deliverables | Status |
 | :---: | :--- | :--- | :---: |
 | **Week 1** | Project Setup, Data Ingestion & Cleaning | Environment configuration, raw data validation, coordinate transformations | 🟢 Completed |
 | **Week 2** | Exploratory Spatial Data Analysis | Spatial distribution, foot traffic heatmaps, temporal pattern identification | 🟢 Completed |
-| **Week 3** | Mobility Metrics & Catchment Analysis | Dwell time analytics, customer trade area modeling, clustering | 🟡 In Progress |
-| **Week 4** | Dashboard & Final Presentation | Interactive Streamlit app, PPT, documentation, and executive report | ⚪ Planned |
+| **Week 3** | Mobility Metrics & Catchment Analysis | Dwell time analytics, customer trade area modeling, clustering | 🟢 Completed |
+| **Week 4** | Dashboard & Final Presentation | Interactive Streamlit app, PPT, documentation, and executive report | 🟡 In Progress |
 
 ---
 
@@ -375,6 +396,7 @@ Empirical mobility profiling derived from the 98,116 cleaned GPS pings and 31,88
 - **Day 8 (17 Nov 2026):** Implemented DBSCAN spatial clustering ($\varepsilon = 150\text{m}, \text{MinPts} = 15$) and defined three distinct customer behavioral personas (High-Frequency Commuter, Destination Leisure Shopper, Hyper-Local Routine Visitor).
 - **Day 9 (18 Nov 2026):** Calibrated Huff Gravity Model ($\beta = 1.75$ distance decay exponent) to establish probabilistic market share and primary ($P \ge 0.60$), secondary, and tertiary catchment boundaries across benchmark stores.
 - **Day 10 (19 Nov 2026):** Implemented Isolation Forest footfall surge anomaly detection and modeled promotional campaign elasticity (+62.4% weekend uplift); officially concluded Week 2 ESDA objectives.
+- **Day 11 (06 Dec 2026):** Consolidated Week 3 catchment KPI benchmarks across top retail POIs (`STORE_001`–`STORE_005`), verified end-to-end Snowflake DDL/schema alignment, and transitioned project to Week 4 final dashboard integration & presentation prep.
 
 ---
 
