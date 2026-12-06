@@ -6,12 +6,12 @@ export function createGeoPulseMapConfig(
   movementDataId = 'bengaluru_store_movement_arcs'
 ) {
   const defaultColors = [
-    '#4C0035',
-    '#880030',
-    '#B72F15',
-    '#D6610A',
-    '#EF9100',
-    '#FFC300',
+    '#081D58', // Deep Navy
+    '#225EA8', // Ocean Blue
+    '#1D91C0', // Cyan-Blue
+    '#2B8CBE', // Steel Teal
+    '#2CA25F', // Emerald Green
+    '#66C2A4', // Soft Mint-Teal
   ];
 
   const initialPitch = mapState.pitch ?? 38;
