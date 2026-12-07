@@ -365,6 +365,14 @@ Across **98,426** spatially evaluated records (`31,881` in-catchment observation
 - Confirmed schema alignment across all **13 raw columns** (`ping_id`, `device_id`, `latitude`, `longitude`, `timestamp`, `horizontal_accuracy_m`, `altitude_m`, `speed_kmh`, `heading_deg`, `battery_pct`, `activity_type`, `h3_res9`, `geohash`) and **19 enriched spatial-join columns** (`store_id`, `store_name`, `store_category`, `distance_to_store_m`, `in_500m_catchment`, `time_diff_sec`).
 - Verified SQL execution order across `01_database_and_schemas.sql` through `05_analytics_views_and_marts.sql` for `FACT_DEVICE_STORE_SESSIONS` and `VW_CROSS_STORE_AFFINITY`.
 
+### 3. Final Presentation & Live Demo Walkthrough Checklist
+For mentor review and final demonstration, the Member 1 Data Engineering pipeline can be walked through sequentially:
+1. **Data Generation (`src/generate_synthetic_gps.py`):** Show 100,000 synthetic GPS records across 1,200 devices and 13 schema columns (`data/raw/gps_mobility_raw_100k.parquet`).
+2. **Catchment Boundaries (`src/create_catchments.py`):** Show 12 Bengaluru retail hubs (`data/raw/retail_stores.csv`) and metric 500m UTM buffers (`data/raw/retail_stores_catchment_500m.geojson`).
+3. **Cleaning & Validation (`src/data_validation.py`):** Present `data/processed/validation_audit_report.json` demonstrating 98.12% clean retention (`98,116` valid rows after filtering `1,884` anomalies).
+4. **Spatial Join (`src/spatial_join_processor.py` & `src/sedona_spatial_join.py`):** Present `data/processed/store_catchment_kpi_summary.json` (`31,881` in-catchment visits) alongside the distributed Apache Sedona PySpark implementation.
+5. **Cloud Warehouse (`sql/snowflake/` & `src/snowflake_loader.py`):** Walk through the 5-script Snowflake architecture (`GEOPULSE_DB`, `CLUSTER BY`, `ST_CONTAINS`, and `FACT_DEVICE_STORE_SESSIONS`).
+
 ---
 
 ## 📅 Project Roadmap & Milestones
@@ -397,6 +405,7 @@ Across **98,426** spatially evaluated records (`31,881` in-catchment observation
 - **Day 9 (18 Nov 2026):** Calibrated Huff Gravity Model ($\beta = 1.75$ distance decay exponent) to establish probabilistic market share and primary ($P \ge 0.60$), secondary, and tertiary catchment boundaries across benchmark stores.
 - **Day 10 (19 Nov 2026):** Implemented Isolation Forest footfall surge anomaly detection and modeled promotional campaign elasticity (+62.4% weekend uplift); officially concluded Week 2 ESDA objectives.
 - **Day 11 (06 Dec 2026):** Consolidated Week 3 catchment KPI benchmarks across top retail POIs (`STORE_001`–`STORE_005`), verified end-to-end Snowflake DDL/schema alignment, and transitioned project to Week 4 final dashboard integration & presentation prep.
+- **Day 12 (07 Dec 2026):** Finalized Week 4 presentation demo walkthrough checklist covering raw dataset generation, 500m catchment polygons, validation audit reporting, R-Tree/Sedona spatial joins, and Snowflake analytical views.
 
 ---
 
