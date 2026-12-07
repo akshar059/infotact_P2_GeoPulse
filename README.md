@@ -1,4 +1,4 @@
-# 🌍 GeoPulse: Geospatial Retail Footfall & Catchment Cannibalization Analytics
+# 🌍 "GeoPulse": Hyper-Local Retail Mobility Analytics
 
 ![React](https://img.shields.io/badge/React-18+-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
 ![Vite](https://img.shields.io/badge/Vite-6.3+-646CFF?style=for-the-badge&logo=vite&logoColor=white)
