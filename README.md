@@ -86,7 +86,8 @@ Infotact Month 2 Project/
 │       ├── retail_stores_catchment_500m.geojson
 │       └── retail_stores.csv
 ├── documentation/
-│   └── member3_visualization_plan.md
+│   └──executive_summary.md
+|   └──Visualization_plan.md
 ├── public/
 │   └── data/
 │       └── h3_grid_summary.json
