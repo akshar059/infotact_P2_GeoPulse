@@ -1,4 +1,6 @@
+
 -- Track consecutive movements of visitors between stores.
+-- Repeated GPS events at the same store are treated as one visit.
 
 with visitor_events as (
 
@@ -13,6 +15,32 @@ with visitor_events as (
 
 ),
 
+store_visits as (
+
+    select
+        visitor_id,
+        store_id,
+        event_timestamp,
+        lag(store_id) over (
+            partition by visitor_id
+            order by event_timestamp
+        ) as previous_store
+    from visitor_events
+
+),
+
+distinct_store_visits as (
+
+    select
+        visitor_id,
+        store_id,
+        event_timestamp
+    from store_visits
+    where previous_store is null
+       or store_id != previous_store
+
+),
+
 movement_events as (
 
     select
@@ -22,7 +50,7 @@ movement_events as (
             partition by visitor_id
             order by event_timestamp
         ) as to_store
-    from visitor_events
+    from distinct_store_visits
 
 ),
 
@@ -35,7 +63,6 @@ store_movements as (
         count(distinct visitor_id) as unique_visitors
     from movement_events
     where to_store is not null
-      and from_store != to_store
     group by
         from_store,
         to_store
