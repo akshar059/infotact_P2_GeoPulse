@@ -380,6 +380,18 @@ For mentor review and final demonstration, the Member 1 Data Engineering pipelin
 4. **Spatial Join (`src/spatial_join_processor.py` & `src/sedona_spatial_join.py`):** Present `data/processed/store_catchment_kpi_summary.json` (`31,881` in-catchment visits) alongside the distributed Apache Sedona PySpark implementation.
 5. **Cloud Warehouse (`sql/snowflake/` & `src/snowflake_loader.py`):** Walk through the 5-script Snowflake architecture (`GEOPULSE_DB`, `CLUSTER BY`, `ST_CONTAINS`, and `FACT_DEVICE_STORE_SESSIONS`).
 
+### 4. Data Cleaning & Validation Audit Breakdown
+Summary from `data/processed/validation_audit_report.json` on the 100,000 raw mobility records:
+
+| Validation Check | Threshold / Rule | Rows Dropped | Status |
+| :--- | :--- | :---: | :---: |
+| Null & Missing Fields | Required `ping_id`, `device_id`, `lat/lon`, `timestamp` | 0 | Passed |
+| Bengaluru Bounding Box | Latitude `[12.50, 13.50]`, Longitude `[77.00, 78.00]` | 0 | Passed |
+| GPS Horizontal Accuracy | `horizontal_accuracy_m <= 50.0` meters | 1,514 | Filtered |
+| Velocity / Teleportation | `speed_kmh <= 120.0` km/h | 262 | Filtered |
+| Duplicate Observations | Unique `(device_id, timestamp)` pairs | 108 | Removed |
+| **Final Clean Dataset** | **98,116 valid rows retained** (`98.12%` retention) | **1,884 total** | **Verified** |
+
 ---
 
 ## 📅 Project Roadmap & Milestones
@@ -413,7 +425,7 @@ For mentor review and final demonstration, the Member 1 Data Engineering pipelin
 - **Day 10 (19 Nov 2026):** Implemented Isolation Forest footfall surge anomaly detection and modeled promotional campaign elasticity (+62.4% weekend uplift); officially concluded Week 2 ESDA objectives.
 - **Day 11 (06 Dec 2026):** Consolidated Week 3 catchment KPI benchmarks across top retail POIs (`STORE_001`–`STORE_005`), verified end-to-end Snowflake DDL/schema alignment, and transitioned project to Week 4 final dashboard integration & presentation prep.
 - **Day 12 (07 Dec 2026):** Finalized Week 4 presentation demo walkthrough checklist covering raw dataset generation, 500m catchment polygons, validation audit reporting, R-Tree/Sedona spatial joins, and Snowflake analytical views.
-- **Day 13 (08 Dec 2026):** Expanded the validated 500m catchment performance benchmark table to cover all 12 Bengaluru retail stores (`STORE_001`–`STORE_012`) from `store_catchment_kpi_summary.json` ahead of final internship review.
+- **Day 13 (08 Dec 2026):** Expanded the validated 500m catchment performance benchmark table to cover all 12 Bengaluru retail stores (`STORE_001`–`STORE_012`) from `store_catchment_kpi_summary.json`, and documented the complete validation audit breakdown (`98,116` clean rows / `98.12%` retention) ahead of final internship review.
 
 ---
 
