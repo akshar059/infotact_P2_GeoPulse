@@ -359,7 +359,14 @@ Across **98,426** spatially evaluated records (`31,881` in-catchment observation
 | `STORE_002` | Decathlon Electronic City | Sports & Fitness | 4,349 | 1,169 | 294.20 |
 | `STORE_004` | Reliance Digital Bellandur | Consumer Electronics | 3,324 | 1,111 | 302.78 |
 | `STORE_003` | Nature's Basket HSR Layout | Gourmet Grocery | 3,157 | 1,112 | 293.39 |
+| `STORE_006` | Croma Electronic City Phase 1 | Consumer Electronics | 3,111 | 1,101 | 297.30 |
 | `STORE_005` | Zara Central Commercial St | Fashion & Apparel | 2,560 | 1,049 | 298.14 |
+| `STORE_008` | Westside Koramangala 80ft Rd | Fashion & Apparel | 2,479 | 1,028 | 295.95 |
+| `STORE_007` | Star Hypermarket Sarjapur | Hypermarket | 2,443 | 1,047 | 297.68 |
+| `STORE_009` | Blue Tokai Roastery BTM | Cafe & QSR | 1,946 | 978 | 293.71 |
+| `STORE_011` | Total Retail Hub Sarjapur | Superstore | 1,698 | 894 | 315.15 |
+| `STORE_010` | Forum South Bengaluru Mall | Mall & Entertainment | 1,631 | 908 | 303.39 |
+| `STORE_012` | Phoenix Marketcity Whitefield | Mall & Entertainment | 648 | 497 | 306.87 |
 
 ### 2. End-to-End Pipeline & Snowflake Schema Verification
 - Confirmed schema alignment across all **13 raw columns** (`ping_id`, `device_id`, `latitude`, `longitude`, `timestamp`, `horizontal_accuracy_m`, `altitude_m`, `speed_kmh`, `heading_deg`, `battery_pct`, `activity_type`, `h3_res9`, `geohash`) and **19 enriched spatial-join columns** (`store_id`, `store_name`, `store_category`, `distance_to_store_m`, `in_500m_catchment`, `time_diff_sec`).
@@ -406,6 +413,7 @@ For mentor review and final demonstration, the Member 1 Data Engineering pipelin
 - **Day 10 (19 Nov 2026):** Implemented Isolation Forest footfall surge anomaly detection and modeled promotional campaign elasticity (+62.4% weekend uplift); officially concluded Week 2 ESDA objectives.
 - **Day 11 (06 Dec 2026):** Consolidated Week 3 catchment KPI benchmarks across top retail POIs (`STORE_001`–`STORE_005`), verified end-to-end Snowflake DDL/schema alignment, and transitioned project to Week 4 final dashboard integration & presentation prep.
 - **Day 12 (07 Dec 2026):** Finalized Week 4 presentation demo walkthrough checklist covering raw dataset generation, 500m catchment polygons, validation audit reporting, R-Tree/Sedona spatial joins, and Snowflake analytical views.
+- **Day 13 (08 Dec 2026):** Expanded the validated 500m catchment performance benchmark table to cover all 12 Bengaluru retail stores (`STORE_001`–`STORE_012`) from `store_catchment_kpi_summary.json` ahead of final internship review.
 
 ---
 
