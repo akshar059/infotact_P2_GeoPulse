@@ -6,12 +6,12 @@ export function createGeoPulseMapConfig(
   movementDataId = 'bengaluru_store_movement_arcs'
 ) {
   const defaultColors = [
-    '#081D58', // Deep Navy
-    '#225EA8', // Ocean Blue
-    '#1D91C0', // Cyan-Blue
-    '#2B8CBE', // Steel Teal
-    '#2CA25F', // Emerald Green
-    '#66C2A4', // Soft Mint-Teal
+   '#059669', // Vivid Emerald
+  '#10B981', // Bright Green
+  '#34D399', // Mint Green
+  '#A3E635', // Lime Green
+  '#FACC15', // Sun Yellow
+  '#FEF9C3', // Bright Pale Yellow
   ];
 
   const initialPitch = mapState.pitch ?? 38;
@@ -49,7 +49,7 @@ export function createGeoPulseMapConfig(
               isVisible: true,
               visConfig: {
                 opacity: 0.58,
-                enable3d: true,
+                enable3d: false,
                 elevationScale: 2,
                 colorRange: {
                   name: 'Global Warming',

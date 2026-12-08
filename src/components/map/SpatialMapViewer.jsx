@@ -1,11 +1,12 @@
 import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react';
 import KeplerGl from '@kepler.gl/components';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import {
   addDataToMap,
   setFilter,
   updateMap,
   mapStyleChange,
+  layerVisConfigChange,
 } from '@kepler.gl/actions';
 import {
   loadGeoPulseDatasets,
@@ -174,6 +175,9 @@ const getControlButtonStyle = (active) => ({
 
 const SpatialMapViewer = () => {
   const dispatch = useDispatch();
+  const layers = useSelector(
+    (state) => state.keplerGl?.map?.visState?.layers || []
+  );
   const controllerRef = useRef(null);
   const is3DModeRef = useRef(true);
   const isNightModeRef = useRef(true);
@@ -193,6 +197,7 @@ const SpatialMapViewer = () => {
   const [is3DMode, setIs3DMode] = useState(true);
   const [isNightMode, setIsNightMode] = useState(true);
   const [h3Visible, setH3Visible] = useState(true);
+  const [isH3Extruded, setIsH3Extruded] = useState(true);
   const [kpiVisible, setKpiVisible] = useState(true);
   const [chartsVisible, setChartsVisible] = useState(true);
   const [cannibalizationMetrics, setCannibalizationMetrics] = useState(null);
@@ -345,6 +350,7 @@ const SpatialMapViewer = () => {
         })
       );
 
+      setIsH3Extruded(true);
       setCannibalizationMetrics(nextMetrics);
       setAnalyticalSummaries(nextSummaries);
       setMetaInfo({
@@ -397,6 +403,22 @@ const SpatialMapViewer = () => {
     dispatch(setFilter(0, 'name', ['ping_count']));
     dispatch(setFilter(0, 'value', [0, upperBound]));
   }, [dispatch, h3Visible]);
+
+  const handleToggleEnable3d = useCallback(() => {
+    const nextExtruded = !isH3Extruded;
+    setIsH3Extruded(nextExtruded);
+
+    const h3Layer = layers.find(
+      (layer) =>
+        layer.type === 'hexagonId' ||
+        layer.id?.toLowerCase().includes('h3') ||
+        layer.config?.dataId === H3_GRID_DATASET_ID
+    );
+
+    if (h3Layer) {
+      dispatch(layerVisConfigChange(h3Layer, { enable3d: nextExtruded }));
+    }
+  }, [dispatch, isH3Extruded, layers]);
 
   const handleResetCamera = useCallback(() => {
     const current3D = is3DModeRef.current;
@@ -528,6 +550,13 @@ const SpatialMapViewer = () => {
               onClick={handleToggleH3Layer}
             >
               {h3Visible ? 'H3 Grid: On' : 'H3 Grid: Off'}
+            </button>
+            <button
+              type="button"
+              style={getControlButtonStyle(isH3Extruded)}
+              onClick={handleToggleEnable3d}
+            >
+              {isH3Extruded ? '3D Hex: On' : '3D Hex: Off'}
             </button>
             <button
               type="button"
