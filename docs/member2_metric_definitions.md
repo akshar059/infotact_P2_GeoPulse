@@ -91,4 +91,27 @@ These models define unique visitors, hourly footfall, peak visiting hours, store
 
 
 Actual analytics results and data-based validation are pending the availability of the project GPS dataset.
+## 8. Analytics Model Validation
+
+The GeoPulse analytics marts include schema-level and custom SQL validation checks.
+
+### Unique Visitors
+- Store identifiers should be unique and non-null.
+- Unique visitor counts should not be null.
+
+### Hourly Footfall
+- Store identifiers and event hours should not be null.
+- Hourly visitor counts should not be null.
+
+### Store Movement
+- Source and destination stores should be available.
+- Movement counts should not be null.
+
+### Store Overlap
+- Store pairs should follow a consistent ordering.
+- Shared visitor counts should be positive.
+- Overlap percentages should remain between 0 and 100.
+- Jaccard overlap should remain between 0 and 1.
+
+These checks define expected data quality rules. Actual validation against GPS records requires the source dataset.
 
