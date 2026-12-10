@@ -1,45 +1,69 @@
 ﻿# GeoPulse Member 2 - Analytics Workflow Design
 
 ## 1. Purpose
-This document describes the planned workflow for processing GPS data and preparing analytics for the GeoPulse project.
+
+This document describes the data processing workflow used by Member 2 to prepare GPS data for store-level and visitor-level analytics.
 
 ## 2. Analytics Workflow
 
-The planned data processing flow is:
+Raw GPS Data -> Staging Models -> Intermediate Transformations -> Analytics Marts -> Business Insights
 
-Raw GPS Data -> Staging Models -> Intermediate Transformations -> Analytics Marts -> Insights
+### Raw Data Layer
 
-### Raw Data
-The raw layer will store the original GPS dataset received for the project. The source data will be inspected before processing.
+The raw layer is expected to contain GPS event records with visitor identifiers, store identifiers, timestamps, latitude, and longitude.
 
 ### Staging Layer
-The staging layer will prepare the source data for analysis. Planned tasks include standardizing column names, handling missing values, checking timestamps, and validating location-related fields.
 
-### Intermediate Layer
-The intermediate layer will organize cleaned data into reusable transformations. It will support calculations related to visitors, store activity, and movement patterns.
+The staging model prepares source records for analysis.
+
+Implemented transformations include:
+- Standardizing column names.
+- Cleaning visitor and store identifiers.
+- Converting timestamps and coordinates into appropriate data types.
+- Handling invalid or missing values.
 
 ### Analytics Marts
-The marts layer will contain prepared datasets for reporting and analysis. These datasets will be designed to support store-level and time-based analytics.
 
-## 3. Planned Analytics
+The marts layer contains analytical models:
 
-- Visitors per store
-- Hourly footfall
-- Peak visitor hours
-- Store-to-store movement
-- Store cannibalization analysis
-- Data-driven business insights
+- mart_unique_visitors: Unique visitors by store.
+- mart_hourly_footfall: Hourly visitor activity.
+- mart_peak_hours: Peak visitor hours by store.
+- mart_store_movement: Movement between stores.
+- mart_store_overlap: Visitor overlap between stores.
 
-## 4. Technology Stack
+## 3. Technology Stack
 
-- dbt: To organize, transform, and test data models.
-- DuckDB: To run analytics locally during development.
-- SQL: To implement data transformations and analytical calculations.
+- dbt: Organizes SQL transformations and data tests.
+- DuckDB: Supports local analytical development.
+- SQL: Implements data cleaning and analytical calculations.
 
-## 5. Validation
+## 4. Data Validation
 
-Planned validation checks include missing values, duplicate records, timestamp validity, coordinate ranges, and consistency of store identifiers.
+Validation includes:
+- Duplicate GPS event detection.
+- Latitude and longitude range checks.
+- Missing and invalid field checks.
+- Store movement consistency checks.
+
+## 5. dbt Model Configuration
+
+- Staging models are materialized as views.
+- Analytics mart models are materialized as tables.
 
 ## 6. Implementation Status
 
-The analytics workflow is currently documented and planned. Actual analytical models and results will be developed after the GPS dataset is received and inspected.
+The dbt project structure, staging transformations, analytics mart SQL models, and validation tests have been created.
+
+The project compiles successfully.
+
+Actual data execution and validation of analytical results are pending because the required GPS source dataset is not yet available in the local development environment.
+
+## 7. Expected Business Insights
+
+After the source dataset becomes available, the analytics can help identify:
+- Store-wise visitor activity.
+- Busy hours and peak periods.
+- Visitor movement between stores.
+- Visitor overlap between stores.
+- Potential store cannibalization patterns.
