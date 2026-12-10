@@ -1,0 +1,65 @@
+version: 2
+
+models:
+  - name: mart_unique_visitors
+    description: Unique visitor count for each store.
+    columns:
+      - name: store_id
+        tests:
+          - not_null
+          - unique
+      - name: unique_visitors
+        tests:
+          - not_null
+
+  - name: mart_hourly_footfall
+    description: Unique visitors recorded for each store per hour.
+    columns:
+      - name: store_id
+        tests:
+          - not_null
+      - name: event_hour
+        tests:
+          - not_null
+      - name: hourly_unique_visitors
+        tests:
+          - not_null
+
+  - name: mart_peak_hours
+    description: Peak visiting hours for each store.
+    columns:
+      - name: store_id
+        tests:
+          - not_null
+      - name: event_hour
+        tests:
+          - not_null
+
+  - name: mart_store_movement
+    description: Consecutive visitor movements between stores.
+    columns:
+      - name: from_store
+        tests:
+          - not_null
+      - name: to_store
+        tests:
+          - not_null
+      - name: movement_count
+        tests:
+          - not_null
+
+  - name: mart_store_overlap
+    description: Shared visitor counts and overlap metrics between store pairs.
+    columns:
+      - name: store_a
+        tests:
+          - not_null
+      - name: store_b
+        tests:
+          - not_null
+      - name: shared_visitor_count
+        tests:
+          - not_null
+      - name: jaccard_overlap
+        tests:
+          - not_null
