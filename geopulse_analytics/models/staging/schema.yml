@@ -2,10 +2,31 @@
 
 sources:
   - name: gps_data
-    description: Raw GPS event data source for GeoPulse analytics.
+    description: >
+      Raw GPS event source for GeoPulse analytics.
+      Expected source column names are provisional until the actual dataset
+      is obtained and inspected.
     tables:
       - name: gps_events
-        description: GPS events containing visitor, store, timestamp, and location information.
+        description: >
+          GPS events containing visitor, store, timestamp, and location data.
+          Expected fields are visitor_id, store_id, event_timestamp,
+          latitude, and longitude.
+        columns:
+          - name: visitor_id
+            description: Provisional anonymized visitor/device identifier.
+
+          - name: store_id
+            description: Provisional identifier for the store.
+
+          - name: event_timestamp
+            description: Provisional timestamp of the GPS event.
+
+          - name: latitude
+            description: Latitude coordinate; expected range is -90 to 90.
+
+          - name: longitude
+            description: Longitude coordinate; expected range is -180 to 180.
 
 models:
   - name: stg_gps_events
