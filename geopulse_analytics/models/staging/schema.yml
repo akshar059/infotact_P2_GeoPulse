@@ -15,22 +15,18 @@ sources:
         columns:
           - name: visitor_id
             description: Provisional anonymized visitor/device identifier.
-
           - name: store_id
             description: Provisional identifier for the store.
-
           - name: event_timestamp
             description: Provisional timestamp of the GPS event.
-
           - name: latitude
             description: Latitude coordinate; expected range is -90 to 90.
-
           - name: longitude
             description: Longitude coordinate; expected range is -180 to 180.
 
 models:
   - name: stg_gps_events
-    description: Standardized staging model for GPS event records.
+    description: Standardized staging model with GPS data quality flags.
     columns:
       - name: visitor_id
         description: Anonymized visitor identifier.
@@ -56,3 +52,12 @@ models:
         description: Longitude coordinate; expected range is -180 to 180.
         tests:
           - valid_longitude
+
+      - name: is_valid_timestamp
+        description: True when the event timestamp was successfully converted.
+
+      - name: is_valid_latitude
+        description: True when latitude is present and within -90 to 90.
+
+      - name: is_valid_longitude
+        description: True when longitude is present and within -180 to 180.

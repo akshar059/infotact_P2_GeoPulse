@@ -1,5 +1,4 @@
-﻿
--- Standardize raw GPS event records for GeoPulse analytics.
+﻿-- Standardize raw GPS event records for GeoPulse analytics.
 
 with source_data as (
 
@@ -28,7 +27,28 @@ cleaned_data as (
 
     from source_data
 
+),
+
+quality_checked as (
+
+    select
+        visitor_id,
+        store_id,
+        event_timestamp,
+        latitude,
+        longitude,
+
+        event_timestamp is not null as is_valid_timestamp,
+
+        latitude is not null
+            and latitude between -90 and 90 as is_valid_latitude,
+
+        longitude is not null
+            and longitude between -180 and 180 as is_valid_longitude
+
+    from cleaned_data
+
 )
 
 select *
-from cleaned_data
+from quality_checked
