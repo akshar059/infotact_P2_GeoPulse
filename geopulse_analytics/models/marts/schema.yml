@@ -63,3 +63,38 @@ models:
       - name: jaccard_overlap
         tests:
           - not_null
+  - name: mart_gps_data_quality
+    description: >
+      Summary of GPS data quality, including invalid timestamps,
+      invalid coordinates, and valid data percentages.
+    columns:
+      - name: total_records
+        description: Total number of staged GPS records.
+        tests:
+          - not_null
+
+      - name: invalid_timestamp_records
+        description: Number of records with invalid timestamps.
+        tests:
+          - not_null
+
+      - name: invalid_latitude_records
+        description: Number of records with invalid latitude values.
+        tests:
+          - not_null
+
+      - name: invalid_longitude_records
+        description: Number of records with invalid longitude values.
+        tests:
+          - not_null
+
+      - name: invalid_location_records
+        description: Number of records with invalid latitude or longitude.
+        tests:
+          - not_null
+
+      - name: valid_timestamp_percentage
+        description: Percentage of records with valid timestamps.
+
+      - name: valid_location_percentage
+        description: Percentage of records with valid coordinates.
