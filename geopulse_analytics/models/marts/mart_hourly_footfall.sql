@@ -1,4 +1,4 @@
--- Calculate distinct visitors for each store per hour.
+﻿-- Calculate hourly unique visitors per store using valid GPS events.
 
 with gps_events as (
 
@@ -9,7 +9,9 @@ with gps_events as (
     from {{ ref('stg_gps_events') }}
     where visitor_id is not null
       and store_id is not null
-      and event_timestamp is not null
+      and is_valid_timestamp = true
+      and is_valid_latitude = true
+      and is_valid_longitude = true
 
 ),
 
