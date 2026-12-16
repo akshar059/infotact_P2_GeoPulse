@@ -1,4 +1,4 @@
--- Identify peak visiting hours for each store.
+﻿-- Identify all peak visiting hours for each store, including ties.
 
 with hourly_footfall as (
 

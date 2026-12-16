@@ -1,4 +1,4 @@
-version: 2
+﻿version: 2
 
 models:
   - name: mart_unique_visitors
@@ -26,12 +26,21 @@ models:
           - not_null
 
   - name: mart_peak_hours
-    description: Peak visiting hours for each store.
+    description: >
+      Identifies the highest-footfall hour for each store.
+      All hours tied for the maximum visitor count are included.
+      The model uses hourly footfall calculated from valid GPS events.
     columns:
       - name: store_id
+        description: Identifier of the store.
         tests:
           - not_null
       - name: event_hour
+        description: Hour with the highest unique visitor count for the store.
+        tests:
+          - not_null
+      - name: hourly_unique_visitors
+        description: Maximum number of unique visitors recorded during that hour.
         tests:
           - not_null
 
