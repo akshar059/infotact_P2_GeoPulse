@@ -1,4 +1,4 @@
--- Measure visitors shared between pairs of stores.
+﻿-- Measure visitors shared between pairs of stores.
 
 with visitor_store as (
 
@@ -8,6 +8,9 @@ with visitor_store as (
     from {{ ref('stg_gps_events') }}
     where visitor_id is not null
       and store_id is not null
+      and is_valid_timestamp = true
+      and is_valid_latitude = true
+      and is_valid_longitude = true
 
 ),
 

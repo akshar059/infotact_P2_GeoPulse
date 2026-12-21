@@ -58,20 +58,40 @@ models:
           - not_null
 
   - name: mart_store_overlap
-    description: Shared visitor counts and overlap metrics between store pairs.
+    description: >
+      Measures shared visitors between pairs of stores using valid GPS events.
+      Includes store-level overlap percentages and Jaccard similarity.
+      These metrics describe visitor overlap and do not establish causal cannibalization.
     columns:
       - name: store_a
+        description: First store in the store pair.
         tests:
           - not_null
       - name: store_b
+        description: Second store in the store pair.
         tests:
           - not_null
       - name: shared_visitor_count
+        description: Number of distinct visitors recorded at both stores.
         tests:
           - not_null
+      - name: visitors_store_a
+        description: Total distinct visitors recorded at the first store.
+        tests:
+          - not_null
+      - name: visitors_store_b
+        description: Total distinct visitors recorded at the second store.
+        tests:
+          - not_null
+      - name: overlap_pct_store_a
+        description: Percentage of first-store visitors also recorded at the second store.
+      - name: overlap_pct_store_b
+        description: Percentage of second-store visitors also recorded at the first store.
       - name: jaccard_overlap
+        description: Shared visitors divided by the combined distinct visitors across both stores.
         tests:
           - not_null
+
   - name: mart_gps_data_quality
     description: >
       Summary of GPS data quality, including invalid timestamps,
