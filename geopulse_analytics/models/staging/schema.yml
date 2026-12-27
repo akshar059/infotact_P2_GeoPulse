@@ -1,0 +1,63 @@
+﻿version: 2
+
+sources:
+  - name: gps_data
+    description: >
+      Raw GPS event source for GeoPulse analytics.
+      Expected source column names are provisional until the actual dataset
+      is obtained and inspected.
+    tables:
+      - name: gps_events
+        description: >
+          GPS events containing visitor, store, timestamp, and location data.
+          Expected fields are visitor_id, store_id, event_timestamp,
+          latitude, and longitude.
+        columns:
+          - name: visitor_id
+            description: Provisional anonymized visitor/device identifier.
+          - name: store_id
+            description: Provisional identifier for the store.
+          - name: event_timestamp
+            description: Provisional timestamp of the GPS event.
+          - name: latitude
+            description: Latitude coordinate; expected range is -90 to 90.
+          - name: longitude
+            description: Longitude coordinate; expected range is -180 to 180.
+
+models:
+  - name: stg_gps_events
+    description: Standardized staging model with GPS data quality flags.
+    columns:
+      - name: visitor_id
+        description: Anonymized visitor identifier.
+        tests:
+          - not_null
+
+      - name: store_id
+        description: Identifier of the store associated with the event.
+        tests:
+          - not_null
+
+      - name: event_timestamp
+        description: Timestamp of the GPS event.
+        tests:
+          - not_null
+
+      - name: latitude
+        description: Latitude coordinate; expected range is -90 to 90.
+        tests:
+          - valid_latitude
+
+      - name: longitude
+        description: Longitude coordinate; expected range is -180 to 180.
+        tests:
+          - valid_longitude
+
+      - name: is_valid_timestamp
+        description: True when the event timestamp was successfully converted.
+
+      - name: is_valid_latitude
+        description: True when latitude is present and within -90 to 90.
+
+      - name: is_valid_longitude
+        description: True when longitude is present and within -180 to 180.

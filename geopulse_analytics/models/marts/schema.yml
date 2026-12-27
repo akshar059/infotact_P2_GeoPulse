@@ -1,0 +1,129 @@
+﻿version: 2
+
+models:
+  - name: mart_unique_visitors
+    description: Unique visitor count for each store.
+    columns:
+      - name: store_id
+        tests:
+          - not_null
+          - unique
+      - name: unique_visitors
+        tests:
+          - not_null
+
+  - name: mart_hourly_footfall
+    description: Unique visitors recorded for each store per hour.
+    columns:
+      - name: store_id
+        tests:
+          - not_null
+      - name: event_hour
+        tests:
+          - not_null
+      - name: hourly_unique_visitors
+        tests:
+          - not_null
+
+  - name: mart_peak_hours
+    description: >
+      Identifies the highest-footfall hour for each store.
+      All hours tied for the maximum visitor count are included.
+      The model uses hourly footfall calculated from valid GPS events.
+    columns:
+      - name: store_id
+        description: Identifier of the store.
+        tests:
+          - not_null
+      - name: event_hour
+        description: Hour with the highest unique visitor count for the store.
+        tests:
+          - not_null
+      - name: hourly_unique_visitors
+        description: Maximum number of unique visitors recorded during that hour.
+        tests:
+          - not_null
+
+  - name: mart_store_movement
+    description: Consecutive visitor movements between stores.
+    columns:
+      - name: from_store
+        tests:
+          - not_null
+      - name: to_store
+        tests:
+          - not_null
+      - name: movement_count
+        tests:
+          - not_null
+
+  - name: mart_store_overlap
+    description: >
+      Measures shared visitors between pairs of stores using valid GPS events.
+      Includes store-level overlap percentages and Jaccard similarity.
+      These metrics describe visitor overlap and do not establish causal cannibalization.
+    columns:
+      - name: store_a
+        description: First store in the store pair.
+        tests:
+          - not_null
+      - name: store_b
+        description: Second store in the store pair.
+        tests:
+          - not_null
+      - name: shared_visitor_count
+        description: Number of distinct visitors recorded at both stores.
+        tests:
+          - not_null
+      - name: visitors_store_a
+        description: Total distinct visitors recorded at the first store.
+        tests:
+          - not_null
+      - name: visitors_store_b
+        description: Total distinct visitors recorded at the second store.
+        tests:
+          - not_null
+      - name: overlap_pct_store_a
+        description: Percentage of first-store visitors also recorded at the second store.
+      - name: overlap_pct_store_b
+        description: Percentage of second-store visitors also recorded at the first store.
+      - name: jaccard_overlap
+        description: Shared visitors divided by the combined distinct visitors across both stores.
+        tests:
+          - not_null
+
+  - name: mart_gps_data_quality
+    description: >
+      Summary of GPS data quality, including invalid timestamps,
+      invalid coordinates, and valid data percentages.
+    columns:
+      - name: total_records
+        description: Total number of staged GPS records.
+        tests:
+          - not_null
+
+      - name: invalid_timestamp_records
+        description: Number of records with invalid timestamps.
+        tests:
+          - not_null
+
+      - name: invalid_latitude_records
+        description: Number of records with invalid latitude values.
+        tests:
+          - not_null
+
+      - name: invalid_longitude_records
+        description: Number of records with invalid longitude values.
+        tests:
+          - not_null
+
+      - name: invalid_location_records
+        description: Number of records with invalid latitude or longitude.
+        tests:
+          - not_null
+
+      - name: valid_timestamp_percentage
+        description: Percentage of records with valid timestamps.
+
+      - name: valid_location_percentage
+        description: Percentage of records with valid coordinates.
