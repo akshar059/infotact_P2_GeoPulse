@@ -27,13 +27,13 @@ All three team member branches have been merged into **`main`**:
 
 All official internship documentation, reports, model evaluations, demonstration guides, and presentation decks are included in [`deliverables/`](deliverables/):
 
-| Deliverable | PDF Version | Editable Source (Word / PowerPoint) |
-| :--- | :--- | :--- |
-| **Project Documentation** | [`GeoPulse_Project_Documentation.pdf`](deliverables/GeoPulse_Project_Documentation.pdf) | [`GeoPulse_Project_Documentation.docx`](deliverables/GeoPulse_Project_Documentation.docx) |
-| **Project Report** | [`GeoPulse_Project_Report.pdf`](deliverables/GeoPulse_Project_Report.pdf) | [`GeoPulse_Project_Report.docx`](deliverables/GeoPulse_Project_Report.docx) |
-| **Model Evaluation Results** | [`GeoPulse_Model_Evaluation_Results.pdf`](deliverables/GeoPulse_Model_Evaluation_Results.pdf) | [`GeoPulse_Model_Evaluation_Results.docx`](deliverables/GeoPulse_Model_Evaluation_Results.docx) |
-| **Final Demonstration Guide** | [`GeoPulse_Final_Demonstration_Guide.pdf`](deliverables/GeoPulse_Final_Demonstration_Guide.pdf) | [`GeoPulse_Final_Demonstration_Guide.docx`](deliverables/GeoPulse_Final_Demonstration_Guide.docx) |
-| **Project Presentation** | [`GeoPulse_Project_Presentation.pdf`](deliverables/GeoPulse_Project_Presentation.pdf) | [`GeoPulse_Project_Presentation.pptx`](deliverables/GeoPulse_Project_Presentation.pptx) |
+| Deliverable | PDF Document |
+| :--- | :--- |
+| **Project Documentation** | [`GeoPulse_Project_Documentation.pdf`](deliverables/GeoPulse_Project_Documentation.pdf) |
+| **Project Report** | [`GeoPulse_Project_Report.pdf`](deliverables/GeoPulse_Project_Report.pdf) |
+| **Model Evaluation Results** | [`GeoPulse_Model_Evaluation_Results.pdf`](deliverables/GeoPulse_Model_Evaluation_Results.pdf) |
+| **Final Demonstration Guide** | [`GeoPulse_Final_Demonstration_Guide.pdf`](deliverables/GeoPulse_Final_Demonstration_Guide.pdf) |
+| **Project Presentation** | [`GeoPulse_Project_Presentation.pdf`](deliverables/GeoPulse_Project_Presentation.pdf) |
 
 ---
 
@@ -54,7 +54,7 @@ flowchart LR
 
 ```text
 infotact_P2_GeoPulse/
-├── deliverables/                          # Official PDF, DOCX, and PPTX project deliverables
+├── deliverables/                          # Official PDF project deliverables
 ├── data/
 │   ├── raw/                               # 100k raw pings (.csv.gz, .parquet), 12 retail stores, 500m GeoJSON
 │   └── processed/                         # 98,116 cleaned pings, spatial join outputs, audit & KPI JSONs
